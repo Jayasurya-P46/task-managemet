@@ -1,0 +1,641 @@
+
+<style>
+  h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#0f0f11;--surface:#18181c;--surface2:#22222a;--surface3:#2a2a34;
+    --border:#2e2e3a;--border2:#3a3a4a;
+    --text:#f0f0f4;--text2:#8888a0;--text3:#555568;
+    --accent:#7c6fff;--accent2:#a594ff;--accent-bg:rgba(124,111,255,0.12);
+    --green:#34d399;--green-bg:rgba(52,211,153,0.1);
+    --amber:#fbbf24;--amber-bg:rgba(251,191,36,0.1);
+    --red:#f87171;--red-bg:rgba(248,113,113,0.1);
+    --blue:#60a5fa;--blue-bg:rgba(96,165,250,0.1);
+    --radius:10px;--radius-lg:14px;
+  }
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;min-height:100vh}
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  .app{display:flex;height:100vh;min-height:600px;overflow:hidden}
+
+  /* Sidebar */
+  .sidebar{width:220px;flex-shrink:0;background:var(--surface);border-right:0.5px solid var(--border);display:flex;flex-direction:column;padding:16px 12px}
+  .logo{display:flex;align-items:center;gap:8px;padding:4px 8px;margin-bottom:20px}
+  .logo-icon{width:28px;height:28px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
+  .logo-name{font-size:15px;font-weight:600;letter-spacing:-0.3px}
+  .nav-label{font-size:10px;font-weight:600;letter-spacing:0.08em;color:var(--text3);text-transform:uppercase;padding:0 8px;margin:12px 0 4px}
+  .nav-item{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:var(--radius);cursor:pointer;font-size:13.5px;color:var(--text2);transition:all 0.15s;margin-bottom:1px;position:relative}
+  .nav-item:hover{background:var(--surface2);color:var(--text)}
+  .nav-item.active{background:var(--accent-bg);color:var(--accent2)}
+  .nav-item .ti{font-size:16px}
+  .nav-badge{margin-left:auto;background:var(--surface3);color:var(--text2);font-size:11px;font-weight:500;padding:1px 6px;border-radius:20px;font-family:'DM Mono',monospace}
+  .nav-item.active .nav-badge{background:rgba(124,111,255,0.2);color:var(--accent2)}
+  .sidebar-footer{margin-top:auto;padding-top:12px;border-top:0.5px solid var(--border)}
+  .user-chip{display:flex;align-items:center;gap:8px;padding:8px;border-radius:var(--radius);cursor:pointer}
+  .user-chip:hover{background:var(--surface2)}
+  .avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#c084fc);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff;flex-shrink:0}
+  .user-info .name{font-size:13px;font-weight:500;color:var(--text)}
+  .user-info .role{font-size:11px;color:var(--text3)}
+
+  /* Main */
+  .main{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+  .topbar{padding:14px 24px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:12px;flex-shrink:0}
+  .page-title{font-size:16px;font-weight:600;letter-spacing:-0.2px}
+  .topbar-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .search-box{display:flex;align-items:center;gap:8px;background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius);padding:6px 12px;cursor:text}
+  .search-box input{background:none;border:none;outline:none;color:var(--text);font-size:13px;width:160px}
+  .search-box input::placeholder{color:var(--text3)}
+  .search-box .ti{font-size:14px;color:var(--text3)}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius);font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all 0.15s}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:hover{background:var(--accent2)}
+  .btn-ghost{background:transparent;color:var(--text2);border:0.5px solid var(--border)}
+  .btn-ghost:hover{background:var(--surface);color:var(--text)}
+  .btn-sm{padding:5px 10px;font-size:12px}
+  .btn-danger{background:var(--red-bg);color:var(--red);border:0.5px solid rgba(248,113,113,0.2)}
+  .btn-danger:hover{background:rgba(248,113,113,0.2)}
+
+  /* Content area */
+  .content{flex:1;overflow-y:auto;padding:24px}
+  .content::-webkit-scrollbar{width:4px}
+  .content::-webkit-scrollbar-track{background:transparent}
+  .content::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+
+  /* Stats row */
+  .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+  .stat-card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px}
+  .stat-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;font-weight:500;margin-bottom:6px}
+  .stat-value{font-size:26px;font-weight:600;letter-spacing:-0.5px;font-family:'DM Mono',monospace}
+  .stat-sub{font-size:11px;color:var(--text3);margin-top:2px}
+  .stat-card.accent .stat-value{color:var(--accent2)}
+  .stat-card.green .stat-value{color:var(--green)}
+  .stat-card.amber .stat-value{color:var(--amber)}
+  .stat-card.red .stat-value{color:var(--red)}
+
+  /* Filters */
+  .filters{display:flex;align-items:center;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+  .filter-chip{padding:5px 12px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:0.5px solid var(--border);color:var(--text2);background:var(--surface);transition:all 0.15s}
+  .filter-chip:hover{border-color:var(--border2);color:var(--text)}
+  .filter-chip.active{background:var(--accent-bg);border-color:var(--accent);color:var(--accent2)}
+  .priority-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px;vertical-align:middle}
+
+  /* Task List */
+  .task-list{display:flex;flex-direction:column;gap:6px}
+  .task-item{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;display:flex;align-items:flex-start;gap:12px;cursor:pointer;transition:all 0.18s;position:relative;overflow:hidden}
+  .task-item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:3px 0 0 3px;opacity:0;transition:opacity 0.15s}
+  .task-item.p-high::before{background:var(--red);opacity:1}
+  .task-item.p-medium::before{background:var(--amber);opacity:1}
+  .task-item.p-low::before{background:var(--green);opacity:1}
+  .task-item:hover{border-color:var(--border2);background:var(--surface2)}
+  .task-item.done{opacity:0.5}
+  .checkbox{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--border2);flex-shrink:0;margin-top:1px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s}
+  .checkbox.checked{background:var(--green);border-color:var(--green);color:#fff}
+  .checkbox .ti{font-size:12px}
+  .task-body{flex:1;min-width:0}
+  .task-title{font-size:14px;font-weight:500;margin-bottom:4px;color:var(--text)}
+  .task-item.done .task-title{text-decoration:line-through;color:var(--text3)}
+  .task-desc{font-size:12px;color:var(--text2);line-height:1.5;margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  .task-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500}
+  .tag-priority-high{background:var(--red-bg);color:var(--red)}
+  .tag-priority-medium{background:var(--amber-bg);color:var(--amber)}
+  .tag-priority-low{background:var(--green-bg);color:var(--green)}
+  .tag-status-todo{background:var(--surface3);color:var(--text2)}
+  .tag-status-inprogress{background:var(--blue-bg);color:var(--blue)}
+  .tag-status-done{background:var(--green-bg);color:var(--green)}
+  .tag-cat{background:var(--accent-bg);color:var(--accent2)}
+  .task-due{font-size:11px;color:var(--text3);display:flex;align-items:center;gap:3px}
+  .task-due.overdue{color:var(--red)}
+  .task-actions{display:flex;align-items:center;gap:4px;opacity:0;transition:opacity 0.15s}
+  .task-item:hover .task-actions{opacity:1}
+  .icon-btn{width:28px;height:28px;border-radius:7px;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text3);transition:all 0.15s}
+  .icon-btn:hover{background:var(--surface3);color:var(--text)}
+  .icon-btn.delete:hover{background:var(--red-bg);color:var(--red)}
+  .icon-btn .ti{font-size:15px}
+
+  /* Empty state */
+  .empty-state{text-align:center;padding:48px 24px;color:var(--text3)}
+  .empty-state .ti{font-size:40px;display:block;margin-bottom:12px;opacity:0.4}
+  .empty-state p{font-size:14px;margin-bottom:16px}
+
+  /* Modal */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+  .modal{background:var(--surface);border:0.5px solid var(--border2);border-radius:var(--radius-lg);width:100%;max-width:500px;max-height:90vh;overflow-y:auto}
+  .modal-header{padding:20px 24px 16px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+  .modal-title{font-size:15px;font-weight:600}
+  .modal-body{padding:20px 24px}
+  .modal-footer{padding:16px 24px;border-top:0.5px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+  .form-group{margin-bottom:16px}
+  .form-label{font-size:12px;font-weight:500;color:var(--text2);margin-bottom:6px;display:block}
+  .form-input,.form-select,.form-textarea{width:100%;background:var(--surface2);border:0.5px solid var(--border);border-radius:var(--radius);padding:8px 12px;color:var(--text);font-size:13.5px;font-family:inherit;outline:none;transition:border-color 0.15s}
+  .form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--accent)}
+  .form-textarea{resize:vertical;min-height:80px;line-height:1.5}
+  .form-select{appearance:none;cursor:pointer}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+  /* Detail panel */
+  .detail-panel{width:320px;flex-shrink:0;background:var(--surface);border-left:0.5px solid var(--border);overflow-y:auto;display:none;padding:0}
+  .detail-panel.open{display:flex;flex-direction:column}
+  .detail-header{padding:16px 20px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+  .detail-body{padding:20px;flex:1}
+  .detail-title{font-size:15px;font-weight:600;line-height:1.4;margin-bottom:12px}
+  .detail-desc{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:16px}
+  .detail-row{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px;font-size:13px}
+  .detail-row-label{color:var(--text3);width:80px;flex-shrink:0;font-size:12px;padding-top:1px}
+  .ai-section{background:var(--accent-bg);border:0.5px solid rgba(124,111,255,0.2);border-radius:var(--radius);padding:14px;margin-top:16px}
+  .ai-section-title{font-size:11px;font-weight:600;color:var(--accent2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+  .ai-section-body{font-size:12.5px;color:var(--text2);line-height:1.6}
+  .ai-loading{display:flex;align-items:center;gap:8px;color:var(--text3);font-size:12px}
+  .ai-dots span{display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--accent);animation:bounce 1.2s infinite;margin:0 1px}
+  .ai-dots span:nth-child(2){animation-delay:0.2s}
+  .ai-dots span:nth-child(3){animation-delay:0.4s}
+  @keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-5px)}}
+
+  /* Kanban view */
+  .kanban-view{display:none}
+  .kanban-view.active-view{display:flex;gap:14px;overflow-x:auto;padding-bottom:12px;min-height:400px}
+  .list-view{display:flex;flex-direction:column}
+  .list-view.active-view{display:flex}
+  .kanban-col{flex:0 0 240px;display:flex;flex-direction:column;gap:6px}
+  .kanban-col-header{font-size:12px;font-weight:600;color:var(--text2);letter-spacing:0.04em;padding:6px 10px;display:flex;align-items:center;justify-content:space-between;border-radius:var(--radius)}
+  .kanban-task{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius);padding:12px;cursor:pointer;transition:all 0.15s}
+  .kanban-task:hover{border-color:var(--border2);background:var(--surface2)}
+  .kanban-task .task-title{font-size:13px;font-weight:500;margin-bottom:8px;color:var(--text)}
+  .kanban-task .task-meta{display:flex;align-items:center;gap:6px}
+  .view-toggle{display:flex;background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius);padding:2px;gap:2px}
+  .view-btn{padding:5px 10px;border-radius:7px;border:none;background:transparent;cursor:pointer;color:var(--text3);font-size:13px;transition:all 0.15s;display:flex;align-items:center;gap:5px}
+  .view-btn.active{background:var(--surface2);color:var(--text)}
+  .view-btn .ti{font-size:14px}
+</style>
+
+<h2 class="sr-only">TaskFlow — a full-featured task management application with list and kanban views, task CRUD, and AI-powered insights</h2>
+
+<div class="app" id="app">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon"><i class="ti ti-bolt" aria-hidden="true"></i></div>
+      <span class="logo-name">TaskFlow</span>
+    </div>
+
+    <span class="nav-label">Views</span>
+    <div class="nav-item active" onclick="setNav(this,'all')" data-view="all">
+      <i class="ti ti-layout-list" aria-hidden="true"></i> All Tasks
+      <span class="nav-badge" id="badge-all">0</span>
+    </div>
+    <div class="nav-item" onclick="setNav(this,'today')" data-view="today">
+      <i class="ti ti-sun" aria-hidden="true"></i> Today
+      <span class="nav-badge" id="badge-today">0</span>
+    </div>
+    <div class="nav-item" onclick="setNav(this,'inprogress')" data-view="inprogress">
+      <i class="ti ti-loader" aria-hidden="true"></i> In Progress
+      <span class="nav-badge" id="badge-inprogress">0</span>
+    </div>
+    <div class="nav-item" onclick="setNav(this,'done')" data-view="done">
+      <i class="ti ti-circle-check" aria-hidden="true"></i> Completed
+      <span class="nav-badge" id="badge-done">0</span>
+    </div>
+
+    <span class="nav-label">Categories</span>
+    <div class="nav-item" onclick="setNav(this,'cat-Work')" data-view="cat-Work"><i class="ti ti-briefcase" aria-hidden="true"></i> Work</div>
+    <div class="nav-item" onclick="setNav(this,'cat-Personal')" data-view="cat-Personal"><i class="ti ti-user" aria-hidden="true"></i> Personal</div>
+    <div class="nav-item" onclick="setNav(this,'cat-Learning')" data-view="cat-Learning"><i class="ti ti-book" aria-hidden="true"></i> Learning</div>
+    <div class="nav-item" onclick="setNav(this,'cat-Health')" data-view="cat-Health"><i class="ti ti-heart" aria-hidden="true"></i> Health</div>
+
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="avatar">AK</div>
+        <div class="user-info">
+          <div class="name">Alex Kim</div>
+          <div class="role">Free plan</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <span class="page-title" id="page-title">All Tasks</span>
+      <div class="topbar-actions">
+        <div class="search-box">
+          <i class="ti ti-search" aria-hidden="true"></i>
+          <input type="text" placeholder="Search tasks…" id="search-input" oninput="renderAll()">
+        </div>
+        <div class="view-toggle">
+          <button class="view-btn active" id="vbtn-list" onclick="switchView('list')"><i class="ti ti-list" aria-hidden="true"></i></button>
+          <button class="view-btn" id="vbtn-kanban" onclick="switchView('kanban')"><i class="ti ti-layout-columns" aria-hidden="true"></i></button>
+        </div>
+        <button class="btn btn-primary" onclick="openModal()"><i class="ti ti-plus" aria-hidden="true"></i> New Task</button>
+      </div>
+    </div>
+
+    <div class="content" id="main-content">
+      <!-- Stats -->
+      <div class="stats-row" id="stats-row">
+        <div class="stat-card accent">
+          <div class="stat-label">Total Tasks</div>
+          <div class="stat-value" id="s-total">0</div>
+          <div class="stat-sub">All categories</div>
+        </div>
+        <div class="stat-card amber">
+          <div class="stat-label">In Progress</div>
+          <div class="stat-value" id="s-inprog">0</div>
+          <div class="stat-sub">Active now</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Completed</div>
+          <div class="stat-value" id="s-done">0</div>
+          <div class="stat-sub">This session</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-label">High Priority</div>
+          <div class="stat-value" id="s-high">0</div>
+          <div class="stat-sub">Need attention</div>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="filters" id="filter-row">
+        <span style="font-size:12px;color:var(--text3);margin-right:2px">Filter:</span>
+        <div class="filter-chip active" onclick="setFilter(this,'all')">All</div>
+        <div class="filter-chip" onclick="setFilter(this,'high')"><span class="priority-dot" style="background:var(--red)"></span>High Priority</div>
+        <div class="filter-chip" onclick="setFilter(this,'medium')"><span class="priority-dot" style="background:var(--amber)"></span>Medium</div>
+        <div class="filter-chip" onclick="setFilter(this,'low')"><span class="priority-dot" style="background:var(--green)"></span>Low</div>
+        <div class="filter-chip" onclick="setFilter(this,'overdue')"><i class="ti ti-clock" style="font-size:12px;margin-right:3px"></i>Overdue</div>
+      </div>
+
+      <!-- List View -->
+      <div class="list-view active-view" id="list-view">
+        <div class="task-list" id="task-list"></div>
+      </div>
+
+      <!-- Kanban View -->
+      <div class="kanban-view" id="kanban-view">
+        <div class="kanban-col">
+          <div class="kanban-col-header" style="background:var(--surface2)"><span>📋 To Do</span><span class="nav-badge" id="kb-todo">0</span></div>
+          <div id="kb-col-todo"></div>
+        </div>
+        <div class="kanban-col">
+          <div class="kanban-col-header" style="background:var(--blue-bg);color:var(--blue)"><span>⚡ In Progress</span><span class="nav-badge" id="kb-inp">0</span></div>
+          <div id="kb-col-inprogress"></div>
+        </div>
+        <div class="kanban-col">
+          <div class="kanban-col-header" style="background:var(--green-bg);color:var(--green)"><span>✅ Done</span><span class="nav-badge" id="kb-dn">0</span></div>
+          <div id="kb-col-done"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detail Panel -->
+  <aside class="detail-panel" id="detail-panel">
+    <div class="detail-header">
+      <span style="font-size:13px;font-weight:600;color:var(--text2)">Task Details</span>
+      <button class="icon-btn" onclick="closeDetail()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="detail-body" id="detail-body"></div>
+  </aside>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal" style="display:none" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-title">New Task</span>
+      <button class="icon-btn" onclick="closeModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-id">
+      <div class="form-group">
+        <label class="form-label">Task Title *</label>
+        <input class="form-input" id="f-title" type="text" placeholder="What needs to be done?" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="form-textarea" id="f-desc" placeholder="Add more details…"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Priority</label>
+          <select class="form-select" id="f-priority">
+            <option value="low">🟢 Low</option>
+            <option value="medium" selected>🟡 Medium</option>
+            <option value="high">🔴 High</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select class="form-select" id="f-status">
+            <option value="todo">To Do</option>
+            <option value="inprogress">In Progress</option>
+            <option value="done">Done</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <select class="form-select" id="f-cat">
+            <option value="Work">Work</option>
+            <option value="Personal">Personal</option>
+            <option value="Learning">Learning</option>
+            <option value="Health">Health</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Due Date</label>
+          <input class="form-input" id="f-due" type="date">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTask()"><i class="ti ti-device-floppy"></i> Save Task</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let tasks = [
+  {id:1,title:"Design new dashboard UI",desc:"Create wireframes and high-fidelity mockups for the analytics dashboard redesign. Focus on data clarity and mobile responsiveness.",priority:"high",status:"inprogress",cat:"Work",due:"2026-05-23",created:Date.now()-86400000*3},
+  {id:2,title:"Complete quarterly report",desc:"Compile Q1 data from all departments and write executive summary.",priority:"high",status:"todo",cat:"Work",due:"2026-05-24",created:Date.now()-86400000*2},
+  {id:3,title:"Read 'Deep Work' chapter 5",desc:"Focus on the rules for focused success in a distracted world.",priority:"low",status:"todo",cat:"Learning",due:"2026-05-28",created:Date.now()-86400000},
+  {id:4,title:"Morning run — 5km",desc:"Park route, target sub-25 minutes.",priority:"medium",status:"done",cat:"Health",due:"2026-05-22",created:Date.now()-86400000*4},
+  {id:5,title:"Set up CI/CD pipeline",desc:"Configure GitHub Actions for automated testing and deployment to staging.",priority:"medium",status:"inprogress",cat:"Work",due:"2026-05-26",created:Date.now()-86400000*5},
+  {id:6,title:"Grocery shopping",desc:"Weekly grocery run — check pantry inventory first.",priority:"low",status:"todo",cat:"Personal",due:"2026-05-23",created:Date.now()-86400000*1},
+  {id:7,title:"Review pull requests",desc:"6 open PRs from the team need review and merge approval.",priority:"high",status:"todo",cat:"Work",due:"2026-05-22",created:Date.now()-3600000},
+  {id:8,title:"Learn TypeScript generics",desc:"Complete the advanced generics module on the TypeScript handbook.",priority:"medium",status:"todo",cat:"Learning",due:"2026-06-01",created:Date.now()-86400000*6},
+];
+let nextId = 9;
+let activeView = 'all';
+let activeFilter = 'all';
+let currentViewMode = 'list';
+let selectedTaskId = null;
+
+const today = new Date().toISOString().split('T')[0];
+
+function getVisibleTasks(){
+  const q = document.getElementById('search-input').value.toLowerCase();
+  let list = [...tasks];
+  if(activeView==='today') list=list.filter(t=>t.due===today);
+  else if(activeView==='inprogress') list=list.filter(t=>t.status==='inprogress');
+  else if(activeView==='done') list=list.filter(t=>t.status==='done');
+  else if(activeView.startsWith('cat-')) list=list.filter(t=>t.cat===activeView.slice(4));
+  if(activeFilter==='high') list=list.filter(t=>t.priority==='high');
+  else if(activeFilter==='medium') list=list.filter(t=>t.priority==='medium');
+  else if(activeFilter==='low') list=list.filter(t=>t.priority==='low');
+  else if(activeFilter==='overdue') list=list.filter(t=>t.due&&t.due<today&&t.status!=='done');
+  if(q) list=list.filter(t=>t.title.toLowerCase().includes(q)||t.desc.toLowerCase().includes(q));
+  return list;
+}
+
+function formatDate(d){
+  if(!d) return '';
+  const dt=new Date(d+'T00:00:00');
+  const diff=Math.round((new Date(d)-new Date(today))/(86400000));
+  if(diff===0) return 'Today';
+  if(diff===1) return 'Tomorrow';
+  if(diff===-1) return 'Yesterday';
+  if(diff<0) return dt.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' (overdue)';
+  return dt.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+
+function isOverdue(t){return t.due&&t.due<today&&t.status!=='done'}
+
+function taskCard(t){
+  const overdue=isOverdue(t);
+  const done=t.status==='done';
+  return `<div class="task-item p-${t.priority} ${done?'done':''}" onclick="selectTask(${t.id})">
+    <div class="checkbox ${done?'checked':''}" onclick="event.stopPropagation();toggleDone(${t.id})">
+      ${done?'<i class="ti ti-check"></i>':''}
+    </div>
+    <div class="task-body">
+      <div class="task-title">${esc(t.title)}</div>
+      ${t.desc?`<div class="task-desc">${esc(t.desc)}</div>`:''}
+      <div class="task-meta">
+        <span class="tag tag-priority-${t.priority}">${t.priority}</span>
+        <span class="tag tag-status-${t.status.replace(' ','')}">${t.status==='inprogress'?'in progress':t.status}</span>
+        <span class="tag tag-cat">${t.cat}</span>
+        ${t.due?`<span class="task-due ${overdue?'overdue':''}"><i class="ti ti-calendar" style="font-size:11px"></i>${formatDate(t.due)}</span>`:''}
+      </div>
+    </div>
+    <div class="task-actions">
+      <button class="icon-btn" onclick="event.stopPropagation();openModal(${t.id})" title="Edit"><i class="ti ti-edit"></i></button>
+      <button class="icon-btn delete" onclick="event.stopPropagation();deleteTask(${t.id})" title="Delete"><i class="ti ti-trash"></i></button>
+    </div>
+  </div>`;
+}
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+function renderAll(){
+  updateStats();
+  updateBadges();
+  const visible=getVisibleTasks();
+  if(currentViewMode==='list') renderList(visible);
+  else renderKanban(visible);
+}
+
+function renderList(list){
+  const el=document.getElementById('task-list');
+  if(list.length===0){
+    el.innerHTML=`<div class="empty-state"><i class="ti ti-checkbox"></i><p>No tasks found</p><button class="btn btn-ghost btn-sm" onclick="openModal()"><i class="ti ti-plus"></i> Create a task</button></div>`;
+  } else {
+    el.innerHTML=list.map(taskCard).join('');
+  }
+}
+
+function renderKanban(list){
+  ['todo','inprogress','done'].forEach(s=>{
+    const col=document.getElementById('kb-col-'+s);
+    const items=list.filter(t=>t.status===s);
+    document.getElementById('kb-'+(s==='todo'?'todo':s==='inprogress'?'inp':'dn')).textContent=items.length;
+    if(items.length===0){
+      col.innerHTML=`<div style="padding:16px;text-align:center;font-size:12px;color:var(--text3)">No tasks</div>`;
+    } else {
+      col.innerHTML=items.map(t=>`
+        <div class="kanban-task p-${t.priority}" onclick="selectTask(${t.id})">
+          <div class="task-title">${esc(t.title)}</div>
+          <div class="task-meta">
+            <span class="tag tag-priority-${t.priority}">${t.priority}</span>
+            ${t.due?`<span class="task-due ${isOverdue(t)?'overdue':''}"><i class="ti ti-calendar" style="font-size:11px"></i>${formatDate(t.due)}</span>`:''}
+          </div>
+        </div>`).join('');
+    }
+  });
+}
+
+function updateStats(){
+  document.getElementById('s-total').textContent=tasks.length;
+  document.getElementById('s-inprog').textContent=tasks.filter(t=>t.status==='inprogress').length;
+  document.getElementById('s-done').textContent=tasks.filter(t=>t.status==='done').length;
+  document.getElementById('s-high').textContent=tasks.filter(t=>t.priority==='high'&&t.status!=='done').length;
+}
+
+function updateBadges(){
+  document.getElementById('badge-all').textContent=tasks.length;
+  document.getElementById('badge-today').textContent=tasks.filter(t=>t.due===today).length;
+  document.getElementById('badge-inprogress').textContent=tasks.filter(t=>t.status==='inprogress').length;
+  document.getElementById('badge-done').textContent=tasks.filter(t=>t.status==='done').length;
+}
+
+function switchView(mode){
+  currentViewMode=mode;
+  document.getElementById('list-view').className='list-view'+(mode==='list'?' active-view':'');
+  document.getElementById('kanban-view').className='kanban-view'+(mode==='kanban'?' active-view':'');
+  document.getElementById('vbtn-list').className='view-btn'+(mode==='list'?' active':'');
+  document.getElementById('vbtn-kanban').className='view-btn'+(mode==='kanban'?' active':'');
+  renderAll();
+}
+
+function setNav(el,view){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+  activeView=view;
+  const labels={all:'All Tasks',today:'Today',inprogress:'In Progress',done:'Completed','cat-Work':'Work','cat-Personal':'Personal','cat-Learning':'Learning','cat-Health':'Health'};
+  document.getElementById('page-title').textContent=labels[view]||view;
+  closeDetail();
+  renderAll();
+}
+
+function setFilter(el,f){
+  document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  activeFilter=f;
+  renderAll();
+}
+
+function toggleDone(id){
+  const t=tasks.find(t=>t.id===id);
+  if(!t) return;
+  t.status=t.status==='done'?'todo':'done';
+  renderAll();
+  if(selectedTaskId===id) showDetail(id);
+}
+
+function deleteTask(id){
+  tasks=tasks.filter(t=>t.id!==id);
+  if(selectedTaskId===id) closeDetail();
+  renderAll();
+}
+
+let editingId=null;
+function openModal(id){
+  editingId=id||null;
+  const modal=document.getElementById('modal');
+  if(id){
+    const t=tasks.find(t=>t.id===id);
+    document.getElementById('modal-title').textContent='Edit Task';
+    document.getElementById('f-title').value=t.title;
+    document.getElementById('f-desc').value=t.desc;
+    document.getElementById('f-priority').value=t.priority;
+    document.getElementById('f-status').value=t.status;
+    document.getElementById('f-cat').value=t.cat;
+    document.getElementById('f-due').value=t.due||'';
+  } else {
+    document.getElementById('modal-title').textContent='New Task';
+    document.getElementById('f-title').value='';
+    document.getElementById('f-desc').value='';
+    document.getElementById('f-priority').value='medium';
+    document.getElementById('f-status').value='todo';
+    document.getElementById('f-cat').value='Work';
+    document.getElementById('f-due').value='';
+  }
+  modal.style.display='flex';
+  setTimeout(()=>document.getElementById('f-title').focus(),50);
+}
+
+function closeModal(){document.getElementById('modal').style.display='none'}
+
+function saveTask(){
+  const title=document.getElementById('f-title').value.trim();
+  if(!title){document.getElementById('f-title').style.borderColor='var(--red)';return;}
+  document.getElementById('f-title').style.borderColor='';
+  const data={
+    title,
+    desc:document.getElementById('f-desc').value.trim(),
+    priority:document.getElementById('f-priority').value,
+    status:document.getElementById('f-status').value,
+    cat:document.getElementById('f-cat').value,
+    due:document.getElementById('f-due').value||null,
+  };
+  if(editingId){
+    const t=tasks.find(t=>t.id===editingId);
+    Object.assign(t,data);
+    if(selectedTaskId===editingId) showDetail(editingId);
+  } else {
+    tasks.unshift({id:nextId++,created:Date.now(),...data});
+  }
+  closeModal();
+  renderAll();
+}
+
+function selectTask(id){
+  selectedTaskId=id;
+  document.querySelectorAll('.task-item').forEach(el=>el.style.background='');
+  showDetail(id);
+}
+
+function closeDetail(){
+  selectedTaskId=null;
+  document.getElementById('detail-panel').classList.remove('open');
+}
+
+function showDetail(id){
+  const t=tasks.find(t=>t.id===id);
+  if(!t) return;
+  const panel=document.getElementById('detail-panel');
+  panel.classList.add('open');
+  const overdue=isOverdue(t);
+  document.getElementById('detail-body').innerHTML=`
+    <div class="detail-title">${esc(t.title)}</div>
+    ${t.desc?`<div class="detail-desc">${esc(t.desc)}</div>`:'<div class="detail-desc" style="color:var(--text3);font-style:italic">No description added.</div>'}
+    <div class="detail-row"><span class="detail-row-label">Status</span><span class="tag tag-status-${t.status.replace(' ','')}">${t.status==='inprogress'?'In Progress':t.status==='todo'?'To Do':'Done'}</span></div>
+    <div class="detail-row"><span class="detail-row-label">Priority</span><span class="tag tag-priority-${t.priority}">${t.priority}</span></div>
+    <div class="detail-row"><span class="detail-row-label">Category</span><span class="tag tag-cat">${t.cat}</span></div>
+    <div class="detail-row"><span class="detail-row-label">Due Date</span><span style="font-size:13px;${overdue?'color:var(--red)':''}">${t.due?formatDate(t.due):'Not set'}${overdue?' ⚠':''}  </span></div>
+    <div style="display:flex;gap:8px;margin-top:20px;flex-wrap:wrap">
+      <button class="btn btn-ghost btn-sm" onclick="openModal(${t.id})"><i class="ti ti-edit"></i> Edit</button>
+      <button class="btn btn-ghost btn-sm" onclick="toggleDone(${t.id})">${t.status==='done'?'<i class=\'ti ti-refresh\'></i> Reopen':'<i class=\'ti ti-check\'></i> Complete'}</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteTask(${t.id})"><i class="ti ti-trash"></i> Delete</button>
+    </div>
+    <div class="ai-section" id="ai-section-${t.id}">
+      <div class="ai-section-title"><i class="ti ti-sparkles" style="font-size:13px"></i> AI Insights</div>
+      <div class="ai-section-body">
+        <div class="ai-loading"><div class="ai-dots"><span></span><span></span><span></span></div> Analyzing task…</div>
+      </div>
+    </div>`;
+  loadAiInsight(t);
+}
+
+async function loadAiInsight(t){
+  const el=document.querySelector(`#ai-section-${t.id} .ai-section-body`);
+  if(!el) return;
+  const overdue=isOverdue(t);
+  const prompt=`You are a productivity assistant. Given this task, provide a single concise insight (2-3 sentences max) with an actionable tip or observation. Be specific and practical.\n\nTask: "${t.title}"\nDescription: "${t.desc||'none'}"\nPriority: ${t.priority}\nStatus: ${t.status}\nCategory: ${t.cat}\nDue: ${t.due||'not set'}${overdue?' (OVERDUE!)':''}`;
+  try{
+    const res=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        model:"claude-sonnet-4-20250514",
+        max_tokens:1000,
+        messages:[{role:"user",content:prompt}]
+      })
+    });
+    const data=await res.json();
+    const text=data.content?.map(b=>b.text||'').join('')||'Could not load insight.';
+    if(el) el.textContent=text;
+  } catch(e){
+    if(el) el.textContent='Connect to the Anthropic API to get AI-powered task insights.';
+  }
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeModal();closeDetail();}
+});
+
+renderAll();
+</script>
